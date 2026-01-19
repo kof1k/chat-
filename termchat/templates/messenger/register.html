@@ -1,0 +1,45 @@
+{% extends 'messenger/base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="terminal-prompt">> CREATE NEW USER ACCOUNT</div>
+    <div class="terminal-line">Enter details to register:</div>
+    
+    <form method="post" class="terminal-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="terminal-label">> Username:</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="error-msg">{{ form.username.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label class="terminal-label">> Email:</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+            <div class="error-msg">{{ form.email.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label class="terminal-label">> Password:</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+            <div class="error-msg">{{ form.password1.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label class="terminal-label">> Confirm Password:</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+            <div class="error-msg">{{ form.password2.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <button type="submit" class="terminal-button">[REGISTER]</button>
+    </form>
+    
+    <div class="terminal-line">
+        > Already have an account? <a href="{% url 'login' %}">[LOGIN]</a>
+    </div>
+</div>
+{% endblock %}

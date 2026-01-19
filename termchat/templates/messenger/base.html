@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>TermChat</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/terminal.css' %}">
+</head>
+<body class="theme-dark">
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <span class="terminal-title">TermChat v1.0</span>
+            {% if user.is_authenticated %}
+            <div class="terminal-nav">
+                <a href="{% url 'chat_list' %}">[CHATS]</a>
+                <a href="{% url 'settings' %}">[SETTINGS]</a>
+                <a href="{% url 'logout' %}">[LOGOUT]</a>
+                <span class="user-info">@{{ user.username }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="terminal-content">
+            {% if messages %}
+            <div class="system-messages">
+                {% for message in messages %}
+                <div class="system-msg {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </div>
+        
+        <div class="terminal-footer">
+            <span>Encrypted Communication System</span>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/terminal.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends 'messenger/base.html' %}
+
+{% block content %}
+<div class="chat-room-container">
+    <div class="terminal-prompt">> CHANNEL: {{ room.name }}</div>
+    <div class="terminal-line dim">Participants: {{ room.participants.count }} | All messages are encrypted</div>
+    
+    <div class="messages-container" id="messages">
+        {% for msg in messages %}
+        <div class="message {% if msg.is_mine %}mine{% endif %}">
+            <span class="msg-sender">[{{ msg.sender }}]</span>
+            <span class="msg-time">{{ msg.timestamp|date:"H:i:s" }}</span>
+            <span class="msg-content">{{ msg.content }}</span>
+        </div>
+        {% empty %}
+        <div class="terminal-line dim">No messages yet. Start the conversation.</div>
+        {% endfor %}
+    </div>
+    
+    <form method="post" class="message-form" id="messageForm">
+        {% csrf_token %}
+        <div class="input-line">
+            <span class="prompt-symbol">></span>
+            <input type="text" name="message" class="terminal-input message-input" placeholder="Type message..." autocomplete="off" required>
+            <button type="submit" class="terminal-button">[SEND]</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const roomId = {{ room.id }};
+const messagesContainer = document.getElementById('messages');
+
+function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function loadMessages() {
+    fetch(`/chat/${roomId}/messages/`)
+        .then(response => response.json())
+        .then(data => {
+            let html = '';
+            if (data.messages.length === 0) {
+                html = '<div class="terminal-line dim">No messages yet. Start the conversation.</div>';
+            } else {
+                data.messages.forEach(msg => {
+                    const mineClass = msg.is_mine ? 'mine' : '';
+                    html += `<div class="message ${mineClass}">
+                        <span class="msg-sender">[${msg.sender}]</span>
+                        <span class="msg-time">${msg.timestamp.split(' ')[1]}</span>
+                        <span class="msg-content">${msg.content}</span>
+                    </div>`;
+                });
+            }
+            messagesContainer.innerHTML = html;
+            scrollToBottom();
+        });
+}
+
+document.getElementById('messageForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const input = this.querySelector('.message-input');
+    
+    fetch(`/chat/${roomId}/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    }).then(() => {
+        input.value = '';
+        loadMessages();
+    });
+});
+
+scrollToBottom();
+setInterval(loadMessages, 3000);
+</script>
+{% endblock %}

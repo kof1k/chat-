@@ -1,0 +1,30 @@
+{% extends 'messenger/base.html' %}
+
+{% block content %}
+<div class="chat-list-container">
+    <div class="terminal-prompt">> AVAILABLE CHANNELS</div>
+    
+    {% if rooms %}
+    <div class="rooms-list">
+        {% for room in rooms %}
+        <div class="room-item">
+            <a href="{% url 'chat_room' room.id %}">
+                > [{{ room.name }}] - {{ room.participants.count }} users
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="terminal-line dim">No active channels. Create one below.</div>
+    {% endif %}
+    
+    <div class="create-room">
+        <div class="terminal-prompt">> CREATE / JOIN CHANNEL</div>
+        <form method="post" class="terminal-form inline-form">
+            {% csrf_token %}
+            <input type="text" name="room_name" class="terminal-input" placeholder="channel_name" required>
+            <button type="submit" class="terminal-button">[JOIN]</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
