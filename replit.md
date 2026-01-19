@@ -10,10 +10,11 @@ TermChat is a terminal-styled encrypted messaging application built with Django.
 - Customizable text colors (green, cyan, magenta, yellow, orange, white, red)
 - Real-time message updates
 - Chat rooms/channels
+- Direct messages to any registered user
 
 ## Tech Stack
 - Django 5.2
-- SQLite database
+- SQLite database (PostgreSQL for production)
 - Cryptography library (Fernet encryption)
 - Vanilla JavaScript for frontend interactivity
 
@@ -24,7 +25,8 @@ termchat/
 │   ├── models.py       # UserProfile, ChatRoom, Message (encrypted)
 │   ├── views.py        # Auth and chat views
 │   ├── forms.py        # Registration, login, theme forms
-│   └── urls.py         # URL routing
+│   ├── urls.py         # URL routing
+│   └── context_processors.py  # Theme context
 ├── templates/
 │   └── messenger/      # HTML templates
 ├── static/
@@ -42,5 +44,9 @@ termchat/
 python manage.py runserver 0.0.0.0:5000
 ```
 
+## Deployment
+See `INSTALL.md` for Ubuntu server deployment instructions.
+
 ## Recent Changes
+- January 19, 2026: Added direct messaging to any user, fixed theme flash bug
 - January 19, 2026: Initial setup with authentication, encryption, and theming
