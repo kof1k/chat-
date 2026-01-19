@@ -67,6 +67,20 @@ def chat_list_view(request):
     })
 
 @login_required
+def start_dm(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+    if other_user == request.user:
+        return redirect('chat_list')
+    
+    usernames = sorted([request.user.username, other_user.username])
+    room_name = f"dm_{usernames[0]}_{usernames[1]}"
+    
+    room, created = ChatRoom.objects.get_or_create(name=room_name)
+    room.participants.add(request.user, other_user)
+    
+    return redirect('chat_room', room_id=room.id)
+
+@login_required
 def chat_room_view(request, room_id):
     room = get_object_or_404(ChatRoom, id=room_id)
     

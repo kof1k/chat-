@@ -7,8 +7,11 @@
     <title>TermChat</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/terminal.css' %}">
+    <style>
+        :root { --text-color: {{ user_text_color }}; }
+    </style>
 </head>
-<body class="theme-dark">
+<body class="theme-{{ user_theme }}">
     <div class="terminal-container">
         <div class="terminal-header">
             <span class="terminal-title">TermChat v1.0</span>
