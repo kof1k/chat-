@@ -221,3 +221,127 @@ Install psycopg2:
 ```bash
 pip install psycopg2-binary
 ```
+
+## Local DNS Configuration
+
+If you want to access your server by domain name within your local network (e.g., `termchat.local`), you have several options:
+
+### Option 1: Edit /etc/hosts (Single Machine)
+
+On each computer that needs access, edit the hosts file:
+
+**Linux/Mac:**
+```bash
+sudo nano /etc/hosts
+```
+
+**Windows:** (Run Notepad as Administrator)
+```
+C:\Windows\System32\drivers\etc\hosts
+```
+
+Add this line:
+```
+192.168.1.100    termchat.local
+```
+
+Replace `192.168.1.100` with your server's local IP address.
+
+### Option 2: Configure Local DNS Server (dnsmasq)
+
+Install dnsmasq on your Ubuntu server:
+
+```bash
+sudo apt install dnsmasq -y
+```
+
+Edit configuration:
+```bash
+sudo nano /etc/dnsmasq.conf
+```
+
+Add these lines:
+```
+# Local domain
+local=/local/
+domain=local
+
+# Define local hostname
+address=/termchat.local/192.168.1.100
+
+# Listen on local network interface
+listen-address=192.168.1.100
+listen-address=127.0.0.1
+
+# Upstream DNS servers
+server=8.8.8.8
+server=8.8.4.4
+```
+
+Restart dnsmasq:
+```bash
+sudo systemctl restart dnsmasq
+sudo systemctl enable dnsmasq
+```
+
+Configure other devices to use your server as DNS (set DNS to `192.168.1.100`).
+
+### Option 3: Router-Level DNS
+
+Most routers support custom DNS entries:
+
+1. Access your router admin panel (usually `192.168.1.1`)
+2. Find DNS or DHCP settings
+3. Add a static DNS entry:
+   - Hostname: `termchat.local`
+   - IP: `192.168.1.100`
+
+### Option 4: Pi-hole (Advanced)
+
+If you use Pi-hole for network-wide ad blocking:
+
+```bash
+# Add to /etc/pihole/custom.list
+192.168.1.100 termchat.local
+```
+
+Restart Pi-hole:
+```bash
+pihole restartdns
+```
+
+### Update Django Settings
+
+Don't forget to add your local domain to `ALLOWED_HOSTS`:
+
+```python
+ALLOWED_HOSTS = ['termchat.local', '192.168.1.100', 'localhost']
+```
+
+### Update Nginx Configuration
+
+Update server_name in Nginx config:
+
+```nginx
+server {
+    listen 80;
+    server_name termchat.local 192.168.1.100;
+    # ... rest of config
+}
+```
+
+### Verify DNS Resolution
+
+Test from any machine on your network:
+
+```bash
+# Linux/Mac
+ping termchat.local
+nslookup termchat.local
+
+# Windows
+ping termchat.local
+nslookup termchat.local
+```
+
+You should see the IP address `192.168.1.100` (your server's IP).
